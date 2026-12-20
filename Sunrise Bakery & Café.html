@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Sunrise Bakery &amp; Café</title>
+<meta name="claude:search" content="A small business website for a neighbourhood bakery and café with a menu, cart and ordering, contact form, sign up and log in, customer account with order history, and an admin panel to manage orders, products, messages and users. Warm, clean storefront look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fffaf3;--card:#fff;--text:#2b2118;--muted:#7a6a5b;--line:#eadfce;--accent:#c2561b;--danger:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1713;--card:#2a221b;--text:#f5ebde;--muted:#b9a892;--line:#40362b;--accent:#f08a4b;--danger:#f1786b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1713;--card:#2a221b;--text:#f5ebde;--muted:#b9a892;--line:#40362b;--accent:#f08a4b;--danger:#f1786b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+nav b{font-size:20px;margin-right:auto;cursor:pointer}
+nav a,nav button.l{font-family:system-ui,sans-serif;font-size:14px;color:var(--text);text-decoration:none;cursor:pointer;background:none;border:0;padding:4px}
+nav a:hover,nav button.l:hover{color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:40px;margin:0 0 8px}h2{margin:0 0 12px}
+.s{color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
+.hero{padding:40px 0;text-align:center}.hero p{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card .em{font-size:38px}.price{font-family:system-ui,sans-serif;font-weight:600;color:var(--accent)}
+.narrow{max-width:420px;margin:0 auto}
+input,textarea,select{width:100%;padding:10px;margin:5px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font:14px system-ui,sans-serif;cursor:pointer}
+button.g{background:var(--line);color:var(--text)}button.d{background:var(--danger)}button.full{width:100%;margin-top:6px}button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}.tabs button{background:var(--line);color:var(--text)}.tabs button.on{background:var(--accent);color:#fff}
+.msg{min-height:20px;font:14px system-ui,sans-serif;color:var(--danger);margin:6px 0}.msg.ok{color:#2e8b57}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font:14px system-ui,sans-serif}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.badge{padding:2px 8px;border-radius:99px;background:var(--line);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.two{display:grid;grid-template-columns:2fr 1fr;gap:16px}@media(max-width:720px){.two{grid-template-columns:1fr}}
+footer{text-align:center;padding:24px;color:var(--muted);font:13px system-ui,sans-serif;border-top:1px solid var(--line)}
+</style></head><body>
+<nav id="nav"></nav><main id="app"><p class="s">Loading…</p></main>
+<footer>© Sunrise Bakery &amp; Café · Baked fresh every morning · hello@sunrisebakery.example</footer>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder();
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const sha=async s=>hex(await crypto.subtle.digest('SHA-256',enc.encode(s)));
+async function pbk(pw,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256));}
+const store={get(){try{return localStorage.getItem('session')}catch{return null}},set(v){try{v?localStorage.setItem('session',v):localStorage.removeItem('session')}catch{}}};
+function el(t,p={},...k){const e=document.createElement(t);Object.assign(e,p);k.forEach(x=>e.append(x));return e}
+const fmt=n=>'$'+Number(n).toFixed(2);
+const SAMPLE=[
+ {id:'s1',emoji:'🥐',name:'Butter Croissant',desc:'Flaky, golden, baked every morning.',price:3.5},
+ {id:'s2',emoji:'🍞',name:'Sourdough Loaf',desc:'48-hour ferment, crackling crust.',price:7},
+ {id:'s3',emoji:'☕',name:'Flat White',desc:'Double shot, silky milk.',price:4},
+ {id:'s4',emoji:'🍰',name:'Lemon Tart',desc:'Tangy curd in a buttery shell.',price:5.5},
+ {id:'s5',emoji:'🥪',name:'Cheese & Herb Toastie',desc:'Melted cheddar on fresh sourdough.',price:6.5},
+ {id:'s6',emoji:'🍪',name:'Choc Chip Cookie',desc:'Chewy centre, crisp edge.',price:2.75}];
+let db=null,me=null,prods=[],cart=[],aTab='orders',view='home';
+
+const nav=()=>{
+  const n=$('nav');n.replaceChildren(el('b',{textContent:'🥐 Sunrise Bakery',onclick:()=>go('home')}));
+  [['home','Home'],['shop','Menu'],['contact','Contact']].forEach(([h,t])=>n.append(el('a',{href:'#'+h,textContent:t})));
+  if(me){
+    n.append(el('a',{href:'#account',textContent:'My account'}));
+    if(me.role==='admin')n.append(el('a',{href:'#admin',textContent:'Admin'}));
+    n.append(el('button',{className:'l',textContent:'Log out',onclick:logout}));
+  }else n.append(el('a',{href:'#login',textContent:'Log in / Sign up'}));
+};
+function go(h){location.hash=h;route()}
+async function route(){
+  let h=(location.hash||'#home').slice(1);
+  if(!['home','shop','contact','login','account','admin'].includes(h))h='home';
+  if((h==='account'||h==='admin')&&!me)h='login';
+  if(h==='admin'&&me.role!=='admin')h='account';
+  view=h;nav();
+  if(h!=='login'&&h!=='contact')await loadProducts();
+  ({home,shop,contact,login:authView,account,admin})[h]();
+}
+async function loadProducts(){
+  if(!db){prods=SAMPLE;return}
+  try{const s=await db.collection('products').get();const l=s.docs.map(d=>d.data());prods=l.length?l:SAMPLE}catch{prods=SAMPLE}
+}
+const realProds=()=>prods!==SAMPLE;
+function pcard(p,withAdd){
+  const c=el('div',{className:'card'},el('div',{className:'em',textContent:p.emoji||'🍽️'}),el('h3',{textContent:p.name,style:'margin:6px 0'}),
+    el('p',{className:'s',textContent:p.desc||''}),el('span',{className:'price',textContent:fmt(p.price)}));
+  if(withAdd)c.append(' ',el('button',{textContent:'Add',onclick:()=>{const x=cart.find(i=>i.id===p.id);x?x.qty++:cart.push({id:p.id,name:p.name,price:p.price,qty:1});shop()}}));
+  return c;
+}
+function home(){
+  const g=el('div',{className:'grid'});prods.slice(0,3).forEach(p=>g.append(pcard(p)));
+  $('app').replaceChildren(
+    el('div',{className:'hero'},el('h1',{textContent:'Fresh bread. Good coffee. Warm welcome.'}),
+      el('p',{textContent:'Small-batch baking in the heart of the neighbourhood. Order ahead and skip the queue.'}),
+      el('button',{textContent:'See the menu',onclick:()=>go('shop')})),
+    el('h2',{textContent:'Today’s favourites'}),g,
+    el('div',{className:'row'},...['Open daily 7am – 6pm','Dine in or take away','Custom cakes on request'].map(t=>el('span',{className:'badge',textContent:t}))));
+}
+function shop(){
+  const g=el('div',{className:'grid'});prods.forEach(p=>g.append(pcard(p,true)));
+  const total=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  const m=el('p',{className:'msg'});
+  const box=el('div',{className:'card'},el('h3',{textContent:'Your order',style:'margin-top:0'}));
+  if(!cart.length)box.append(el('p',{className:'s',textContent:'Your cart is empty.'}));
+  cart.forEach(i=>box.append(el('div',{className:'row'},el('span',{textContent:i.qty+' × '+i.name}),
+    el('button',{className:'g',textContent:'−',onclick:()=>{i.qty--;if(i.qty<1)cart=cart.filter(x=>x!==i);shop()}}))));
+  box.append(el('p',{className:'price',textContent:'Total: '+fmt(total)}));
+  const ok=el('button',{className:'full',textContent:me?'Place order':'Log in to order',disabled:!cart.length,onclick:async()=>{
+    if(!me)return go('login');
+    if(!realProds()&&!db){m.textContent='Ordering is unavailable right now.';return}
+    ok.disabled=true;
+    try{const id='o'+Date.now();await db.collection('orders').doc(id).set({id,userId:me.id,name:me.name,email:me.email,items:cart,total,status:'new',createdAt:Date.now()});
+      cart=[];go('account')}catch(e){m.textContent='Could not place order: '+(e.message||e);ok.disabled=false}}});
+  box.append(ok,m);
+  $('app').replaceChildren(el('h2',{textContent:'Menu'}),el('div',{className:'two'},g,box));
+}
+function contact(){
+  const n=el('input',{placeholder:'Your name',value:me?me.name:''}),e=el('input',{type:'email',placeholder:'Email',value:me?me.email:''}),
+    t=el('textarea',{placeholder:'How can we help?',rows:5}),m=el('p',{className:'msg'});
+  const b=el('button',{className:'full',textContent:'Send message',onclick:async()=>{
+    if(!n.value.trim()||!/^\S+@\S+\.\S+$/.test(e.value)||!t.value.trim()){m.className='msg';m.textContent='Please fill in all fields with a valid email.';return}
+    if(!db){m.textContent='Messaging is unavailable right now.';return}
+    b.disabled=true;
+    try{const id='m'+Date.now();await db.collection('messages').doc(id).set({id,name:n.value.trim(),email:e.value.trim(),text:t.value.trim(),createdAt:Date.now()});
+      m.className='msg ok';m.textContent='Thanks! We’ll get back to you soon.';t.value=''}
+    catch(x){m.className='msg';m.textContent='Could not send: '+(x.message||x)}b.disabled=false}});
+  $('app').replaceChildren(el('div',{className:'narrow'},el('h2',{textContent:'Get in touch'}),el('p',{className:'s',textContent:'Questions, catering or custom cakes — drop us a line.'}),n,e,t,b,m));
+}
+/* ---------- auth ---------- */
+let mode='login';
+function authView(msg=''){
+  const tabs=el('div',{className:'tabs'},
+    el('button',{className:mode==='login'?'on':'',textContent:'Log in',onclick:()=>{mode='login';authView()}}),
+    el('button',{className:mode==='signup'?'on':'',textContent:'Sign up',onclick:()=>{mode='signup';authView()}}));
+  const name=el('input',{placeholder:'Full name'});if(mode==='login')name.style.display='none';
+  const email=el('input',{placeholder:'Email',type:'email'}),pw=el('input',{placeholder:'Password (6+ characters)',type:'password'});
+  const m=el('p',{className:'msg',textContent:msg});
+  const b=el('button',{className:'full',textContent:mode==='login'?'Log in':'Create account'});
+  b.onclick=async()=>{b.disabled=true;m.textContent='';
+    try{m.textContent=await(mode==='login'?login:signup)(name.value.trim(),email.value.trim().toLowerCase(),pw.value)||''}
+    catch(e){m.textContent='Something went wrong: '+(e.message||e)}b.disabled=false};
+  $('app').replaceChildren(el('div',{className:'card narrow'},el('h2',{textContent:'Welcome'}),el('p',{className:'s',textContent:'Log in to order and track your orders.'}),tabs,name,email,pw,b,m));
+}
+async function signup(name,email,pw){
+  if(!db)return 'Database unavailable. Open this page while signed in to claude.ai.';
+  if(!name||!/^\S+@\S+\.\S+$/.test(email))return 'Enter your name and a valid email.';
+  if(pw.length<6)return 'Password must be at least 6 characters.';
+  const col=db.collection('accounts'),id=await sha(email);
+  if((await col.doc(id).get()).exists)return 'That email is already registered.';
+  const first=(await col.limit(1).get()).docs.length===0;
+  const salt=hex(crypto.getRandomValues(new Uint8Array(12)));
+  const u={id,name,email,salt,hash:await pbk(pw,salt),role:first?'admin':'user',createdAt:Date.now()};
+  await col.doc(id).set(u);enter(u);
+}
+async function login(_,email,pw){
+  if(!db)return 'Database unavailable. Open this page while signed in to claude.ai.';
+  const s=await db.collection('accounts').doc(await sha(email)).get();
+  if(!s.exists)return 'Wrong email or password.';
+  const u=s.data();if(await pbk(pw,u.salt)!==u.hash)return 'Wrong email or password.';
+  enter(u);
+}
+function enter(u){me=u;store.set(u.id);go(u.role==='admin'?'admin':'account')}
+function logout(){me=null;store.set(null);cart=[];mode='login';go('home')}
+/* ---------- account ---------- */
+async function account(){
+  const app=$('app');app.replaceChildren(el('h2',{textContent:'Hello, '+me.name}),el('p',{className:'s',textContent:me.email+' · '+me.role}),el('p',{className:'s',textContent:'Loading orders…'}));
+  let list=[];try{list=(await db.collection('orders').where('userId','==',me.id).get()).docs.map(d=>d.data()).sort((a,b)=>b.createdAt-a.createdAt)}catch{}
+  const tb=el('tbody');
+  list.forEach(o=>tb.append(el('tr',{},el('td',{textContent:new Date(o.createdAt).toLocaleString()}),el('td',{textContent:o.items.map(i=>i.qty+'× '+i.name).join(', ')}),el('td',{textContent:fmt(o.total)}),el('td',{},el('span',{className:'badge',textContent:o.status})))));
+  app.replaceChildren(el('h2',{textContent:'Hello, '+me.name}),el('p',{className:'s',textContent:me.email+' · '+me.role}),
+    el('h3',{textContent:'Your orders'}),
+    list.length?el('div',{className:'wrap'},el('table',{},el('thead',{},el('tr',{},...['When','Items','Total','Status'].map(h=>el('th',{textContent:h})))),tb)):el('p',{className:'s',textContent:'No orders yet. Visit the menu to place your first one.'}),
+    el('div',{className:'row'},el('button',{textContent:'Order now',onclick:()=>go('shop')}),el('button',{className:'g',textContent:'Log out',onclick:logout})));
+}
+/* ---------- admin ---------- */
+function twoClick(btn,fn){let armed=false;btn.onclick=()=>{if(armed)return fn();armed=true;btn.textContent='Click again to confirm'}}
+async function admin(){
+  const app=$('app');
+  const tabs=el('div',{className:'tabs'},...[['orders','Orders'],['products','Products'],['messages','Messages'],['users','Users']].map(([k,t])=>
+    el('button',{className:aTab===k?'on':'',textContent:t,onclick:()=>{aTab=k;admin()}})));
+  const body=el('div',{},el('p',{className:'s',textContent:'Loading…'}));
+  app.replaceChildren(el('h2',{textContent:'Admin panel'}),tabs,body);
+  const all=async c=>(await db.collection(c).get()).docs.map(d=>d.data()).sort((a,b)=>b.createdAt-a.createdAt);
+  const table=(heads,rows)=>el('div',{className:'wrap'},el('table',{},el('thead',{},el('tr',{},...heads.map(h=>el('th',{textContent:h})))),el('tbody',{},...rows)));
+  try{
+    if(aTab==='orders'){
+      const l=await all('orders');
+      body.replaceChildren(l.length?table(['When','Customer','Items','Total','Status'],l.map(o=>{
+        const sel=el('select',{onchange:async()=>{await db.collection('orders').doc(o.id).update({status:sel.value})}},...['new','preparing','ready','completed','cancelled'].map(s=>el('option',{value:s,textContent:s,selected:s===o.status})));
+        return el('tr',{},el('td',{textContent:new Date(o.createdAt).toLocaleString()}),el('td',{textContent:o.name+' ('+o.email+')'}),el('td',{textContent:o.items.map(i=>i.qty+'× '+i.name).join(', ')}),el('td',{textContent:fmt(o.total)}),el('td',{},sel))})):el('p',{className:'s',textContent:'No orders yet.'}));
+    }else if(aTab==='products'){
+      const real=(await db.collection('products').get()).docs.map(d=>d.data());
+      const em=el('input',{placeholder:'Emoji 🍩',style:'max-width:90px'}),nm=el('input',{placeholder:'Name'}),ds=el('input',{placeholder:'Description'}),pr=el('input',{placeholder:'Price',type:'number',step:'0.01'});
+      const add=el('button',{textContent:'Add product',onclick:async()=>{
+        if(!nm.value.trim()||!(+pr.value>0))return;const id='p'+Date.now();
+        await db.collection('products').doc(id).set({id,emoji:em.value||'🍽️',name:nm.value.trim(),desc:ds.value.trim(),price:+pr.value,createdAt:Date.now()});admin()}});
+      const kids=[el('div',{className:'card'},el('h3',{textContent:'New product',style:'margin-top:0'}),em,nm,ds,pr,add)];
+      if(!real.length)kids.push(el('div',{className:'row'},el('p',{className:'s',textContent:'No products saved yet — the site shows sample items.'}),
+        el('button',{className:'g',textContent:'Save sample products to edit them',onclick:async()=>{for(const p of SAMPLE)await db.collection('products').doc(p.id).set({...p,createdAt:Date.now()});admin()}})));
+      kids.push(table(['','Name','Price',''],real.map(p=>{const d=el('button',{className:'d',textContent:'Delete'});twoClick(d,async()=>{await db.collection('products').doc(p.id).delete();admin()});
+        return el('tr',{},el('td',{textContent:p.emoji}),el('td',{textContent:p.name}),el('td',{textContent:fmt(p.price)}),el('td',{},d))})));
+      body.replaceChildren(...kids);
+    }else if(aTab==='messages'){
+      const l=await all('messages');
+      body.replaceChildren(l.length?table(['When','From','Message',''],l.map(m=>{const d=el('button',{className:'d',textContent:'Delete'});twoClick(d,async()=>{await db.collection('messages').doc(m.id).delete();admin()});
+        return el('tr',{},el('td',{textContent:new Date(m.createdAt).toLocaleString()}),el('td',{textContent:m.name+' ('+m.email+')'}),el('td',{textContent:m.text}),el('td',{},d))})):el('p',{className:'s',textContent:'No messages yet.'}));
+    }else{
+      const l=await all('accounts');
+      body.replaceChildren(el('p',{className:'s',textContent:l.length+' account(s)'}),table(['Name','Email','Role','Joined',''],l.map(u=>{
+        const act=el('td');
+        if(u.id!==me.id){const r=el('button',{className:'g',textContent:u.role==='admin'?'Make user':'Make admin',onclick:async()=>{await db.collection('accounts').doc(u.id).update({role:u.role==='admin'?'user':'admin'});admin()}});
+          const d=el('button',{className:'d',textContent:'Delete'});twoClick(d,async()=>{await db.collection('accounts').doc(u.id).delete();admin()});act.append(r,' ',d)}
+        else act.append('(you)');
+        return el('tr',{},el('td',{textContent:u.name}),el('td',{textContent:u.email}),el('td',{},el('span',{className:'badge',textContent:u.role})),el('td',{textContent:new Date(u.createdAt).toLocaleDateString()}),act)})));
+    }
+  }catch(e){body.replaceChildren(el('p',{className:'msg',textContent:'Could not load: '+(e.message||e)}))}
+}
+/* ---------- start ---------- */
+addEventListener('hashchange',route);
+(async()=>{
+  prods=SAMPLE;route();
+  const timer=setTimeout(()=>{},10000);
+  try{db=await claude.use('db')}catch{db=null}
+  clearTimeout(timer);
+  if(db){const id=store.get();if(id){try{const s=await db.collection('accounts').doc(id).get();if(s.exists)me=s.data()}catch{}}}
+  route();
+})();
+</script></body></html>
