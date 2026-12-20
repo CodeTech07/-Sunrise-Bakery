@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bright Studio – Small Business</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="#" data-view="home">Bright<span>Studio</span></a>
+    <nav id="nav"></nav>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="view-home" class="view">
+      <div class="hero">
+        <h1>Design that grows your business</h1>
+        <p>Branding, websites and marketing for small teams. Simple pricing, friendly service.</p>
+        <a class="btn" href="#contact">Get in touch</a>
+      </div>
+      <div class="grid" id="services">
+        <article class="tile"><h3>Branding</h3><p>Logos, colours and a look that people remember.</p></article>
+        <article class="tile"><h3>Websites</h3><p>Fast, mobile-friendly sites that bring in customers.</p></article>
+        <article class="tile"><h3>Marketing</h3><p>Social media and email campaigns that actually convert.</p></article>
+      </div>
+      <form id="contact" class="card form">
+        <h2>Contact us</h2>
+        <input name="name" placeholder="Your name" required>
+        <input name="email" type="email" placeholder="Your email" required>
+        <textarea name="message" rows="4" placeholder="How can we help?" required></textarea>
+        <button class="btn">Send message</button>
+        <p class="msg" id="contact-msg"></p>
+      </form>
+    </section>
+
+    <!-- AUTH -->
+    <section id="view-auth" class="view hidden">
+      <div class="card form narrow">
+        <div class="tabs">
+          <button type="button" id="tab-login" class="on">Log in</button>
+          <button type="button" id="tab-signup">Sign up</button>
+        </div>
+        <form id="auth-form">
+          <input id="a-name" name="name" placeholder="Full name">
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" placeholder="Password (6+ characters)" required>
+          <button class="btn full" id="auth-btn">Log in</button>
+          <p class="msg" id="auth-msg"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="view-dash" class="view hidden">
+      <div class="card narrow">
+        <h2 id="dash-title"></h2>
+        <p class="muted" id="dash-sub"></p>
+        <p>Welcome to your account. Add orders, bookings or anything customer-specific here.</p>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="view-admin" class="view hidden">
+      <div class="card wide">
+        <h2>Admin panel</h2>
+        <div class="tabs">
+          <button type="button" id="at-users" class="on">Users</button>
+          <button type="button" id="at-msgs">Messages</button>
+        </div>
+        <p class="msg" id="admin-msg"></p>
+        <div class="scroll" id="admin-body"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>© <span id="yr"></span> Bright Studio. All rights reserved.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
